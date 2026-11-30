@@ -588,6 +588,63 @@ export default function DashboardPage() {
   const [mounted, setMounted] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [deleteAccountError, setDeleteAccountError] = useState("");
+
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    setDeleteAccountError("");
+
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.access_token) {
+        throw new Error("Your session has expired. Please reload and try again.");
+      }
+
+      const response = await fetch("/api/delete-account", {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          typeof result?.error === "string"
+            ? result.error
+            : "Could not delete your account. Please try again."
+        );
+      }
+
+      await supabase.auth.signOut({ scope: "local" });
+
+      try {
+        localStorage.removeItem("netherlandsGuideProfile");
+        localStorage.removeItem("netherlandsGuideLanguage");
+        sessionStorage.clear();
+      } catch (storageError) {
+        console.warn("Could not clear local app data:", storageError);
+      }
+
+      window.location.replace("/");
+    } catch (error) {
+      console.error("Account deletion failed:", error);
+      setDeleteAccountError(
+        error instanceof Error
+          ? error.message
+          : "Could not delete your account. Please try again."
+      );
+      setIsDeletingAccount(false);
+    }
+  };
+
 
   useEffect(() => {
     setMounted(true);
@@ -912,6 +969,68 @@ export default function DashboardPage() {
                   {t.edit}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
+
+                <div className="mt-8 border-t border-slate-200 pt-6">
+                  <p className="text-sm font-black text-slate-900">Account</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Permanently remove your account and its saved data.
+                  </p>
+
+                  {!deleteConfirmOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteAccountError("");
+                        setDeleteConfirmOpen(true);
+                      }}
+                      className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-black text-red-700 transition hover:bg-red-100"
+                    >
+                      Delete account
+                    </button>
+                  ) : (
+                    <div
+                      role="alertdialog"
+                      aria-label="Confirm account deletion"
+                      className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4"
+                    >
+                      <p className="text-sm font-black text-red-900">
+                        Delete your account permanently?
+                      </p>
+                      <p className="mt-2 text-xs leading-5 text-red-800">
+                        This action cannot be undone. Your saved documents,
+                        reminders, notifications and account will be deleted.
+                      </p>
+
+                      {deleteAccountError && (
+                        <p role="alert" className="mt-3 text-xs font-semibold text-red-700">
+                          {deleteAccountError}
+                        </p>
+                      )}
+
+                      <div className="mt-4 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={isDeletingAccount}
+                          onClick={() => {
+                            setDeleteConfirmOpen(false);
+                            setDeleteAccountError("");
+                          }}
+                          className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-black text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isDeletingAccount}
+                          onClick={handleDeleteAccount}
+                          className="flex-1 rounded-xl bg-red-600 px-3 py-2.5 text-xs font-black text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {isDeletingAccount ? "Deleting..." : "Delete permanently"}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </aside>
