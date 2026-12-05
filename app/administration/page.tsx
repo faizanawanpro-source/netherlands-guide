@@ -45,6 +45,38 @@ type AppointmentItem = {
   completed: boolean;
 };
 
+async function getAdministrationSession() {
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabase.auth.getSession();
+
+  if (sessionError) {
+    throw sessionError;
+  }
+
+  if (session?.user) {
+    return session;
+  }
+
+  // Administration must also work before the user scans their first letter.
+  // Match the scanner's existing anonymous-session initialization.
+  const {
+    data,
+    error: authError,
+  } = await supabase.auth.signInAnonymously();
+
+  if (authError) {
+    throw authError;
+  }
+
+  if (!data.session || !data.user) {
+    throw new Error("Could not create a user session.");
+  }
+
+  return data.session;
+}
+
 export default function AdministrationPage() {
   const [documents, setDocuments] =
     useState<DocumentItem[]>([]);
@@ -100,17 +132,7 @@ export default function AdministrationPage() {
       setLoading(true);
       setError("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setError(
-          "Your session could not be found. Please return to the scanner and try again."
-        );
-        return;
-      }
-
+      const session = await getAdministrationSession();
       const userId = session.user.id;
 
       const [
@@ -236,16 +258,7 @@ export default function AdministrationPage() {
       setDeletingDocumentId(documentId);
       setError("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setError(
-          "Your session could not be found. Please sign in again."
-        );
-        return;
-      }
+      const session = await getAdministrationSession();
 
       const {
         error: deleteError,
@@ -300,16 +313,7 @@ export default function AdministrationPage() {
       setUpdatingPaymentId(paymentId);
       setError("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setError(
-          "Your session could not be found. Please sign in again."
-        );
-        return;
-      }
+      const session = await getAdministrationSession();
 
       const {
         data,
@@ -388,16 +392,7 @@ export default function AdministrationPage() {
       setUpdatingDeadlineId(deadlineId);
       setError("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setError(
-          "Your session could not be found. Please sign in again."
-        );
-        return;
-      }
+      const session = await getAdministrationSession();
 
       const {
         data,
@@ -478,16 +473,7 @@ export default function AdministrationPage() {
       );
       setError("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setError(
-          "Your session could not be found. Please sign in again."
-        );
-        return;
-      }
+      const session = await getAdministrationSession();
 
       const {
         data,
@@ -878,19 +864,8 @@ export default function AdministrationPage() {
       setSavingDeadline(true);
       setDeadlineMessage("");
 
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      if (!session) {
-        setDeadlineMessage(
-          "Your session could not be found. Please try again."
-        );
-        return;
-      }
-
-      const userId =
-        session.user.id;
+      const session = await getAdministrationSession();
+      const userId = session.user.id;
 
       const {
         data,
