@@ -35,7 +35,7 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
       if (!response.ok) throw new Error("We couldn't save your privacy choice. Please try again.");
       localStorage.setItem(STORAGE_KEY, `${next}:${CONSENT_VERSION}`);
       setDecision(next);
-      if (forceOpen) window.location.href = "/privacy";
+      if (forceOpen) window.location.href = "/dashboard";
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
