@@ -14,7 +14,7 @@ export default function PrivacyPage() {
             Netherway
           </p>
           <h1 className="mb-4 text-4xl font-bold">Privacy Policy</h1>
-          <p className="text-slate-400">Last updated: November 3, 2026</p>
+          <p className="text-slate-400">Last updated: December 5, 2026</p>
         </header>
 
         <div className="space-y-10 leading-7 text-slate-300">
@@ -114,6 +114,20 @@ export default function PrivacyPage() {
                 {" "}<a className="text-teal-400 underline" href="https://groq.com/privacy-policy/">Privacy policy</a>.
               </li>
               <li>
+                <strong className="text-white">Google (Gemini):</strong>{" "}
+                AI text-to-speech and realtime voice assistance. Depending on
+                the feature, this may include text you ask to be read aloud,
+                profile details and live audio interaction.
+                {" "}<a className="text-teal-400 underline" href="https://policies.google.com/privacy">Privacy policy</a>.
+              </li>
+              <li>
+                <strong className="text-white">OpenAI:</strong>{" "}
+                AI drafting of replies to official letters. The text you
+                provide and relevant details from the letter are sent for
+                generating the requested draft.
+                {" "}<a className="text-teal-400 underline" href="https://openai.com/policies/privacy-policy/">Privacy policy</a>.
+              </li>
+              <li>
                 <strong className="text-white">Google Translate:</strong>{" "}
                 translation services when you request a translation.
                 {" "}<a className="text-teal-400 underline" href="https://policies.google.com/privacy">Privacy policy</a>.
@@ -129,7 +143,35 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              5. Storage and retention
+              5. AI features and your permission
+            </h2>
+            <p>
+              AI features are optional. Before using them, the app asks whether
+              you agree to information being sent to the relevant AI providers.
+              If you decline, AI-powered features are unavailable, but you can
+              continue using the app's non-AI guides and tools.
+            </p>
+            <p className="mt-3">
+              If you accept, the information sent depends on the feature you
+              choose. This can include document images, voice recordings,
+              transcripts, messages, conversation context, profile details,
+              travel-planning preferences, text to be spoken aloud, and
+              information from a letter used to draft a reply. Official
+              documents may contain sensitive personal information.
+            </p>
+            <p className="mt-3">
+              You can change or withdraw your choice at any time through{" "}
+              <a className="text-teal-400 underline" href="/privacy-settings">
+                Privacy Settings
+              </a>. Withdrawing permission prevents further use of the
+              app's AI endpoints until you accept again. It does not by itself
+              delete information already sent to a provider or information
+              already saved in your Netherway account.
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-3 text-2xl font-semibold text-white">
+              6. Storage and retention
             </h2>
             <p>
               Some preferences may be stored locally on your device or in your
@@ -148,7 +190,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              6. Your privacy rights
+              7. Your privacy rights
             </h2>
             <p>
               Where applicable under data protection law, including the
@@ -183,7 +225,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              7. Security
+              8. Security
             </h2>
             <p>
               We use the security measures made available by our technology
@@ -195,7 +237,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              8. Documents and sensitive information
+              9. Documents and sensitive information
             </h2>
             <p>
               Official letters can contain sensitive personal information.
@@ -208,7 +250,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              9. Changes to this policy
+              10. Changes to this policy
             </h2>
             <p>
               We may update this Privacy Policy when the app, its providers
