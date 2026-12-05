@@ -1,3 +1,4 @@
+import { requireAiConsent } from "@/lib/ai-consent";
 import Groq from "groq-sdk";
 import { NextResponse } from "next/server";
 
@@ -7,6 +8,9 @@ const groq = new Groq({
 
 export async function POST(request: Request) {
   try {
+    const consentError = requireAiConsent(request);
+    if (consentError) return consentError;
+
     // ============================================================
     // CHECK GROQ API KEY
     // ============================================================

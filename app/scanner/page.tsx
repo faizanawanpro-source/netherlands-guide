@@ -425,6 +425,9 @@ export default function ScannerPage() {
   const inputRef =
     useRef<HTMLInputElement>(null);
 
+  const cameraInputRef =
+    useRef<HTMLInputElement>(null);
+
   const audioRef =
     useRef<HTMLAudioElement | null>(
       null
@@ -502,6 +505,10 @@ export default function ScannerPage() {
     inputRef.current?.click();
   }
 
+  function takePhoto() {
+    cameraInputRef.current?.click();
+  }
+
   function handleFileChange(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
@@ -511,6 +518,9 @@ export default function ScannerPage() {
     if (!selectedFile) {
       return;
     }
+
+    // Clear the picker value so the same image can be selected again.
+    event.currentTarget.value = "";
 
     stopSpeaking();
 
@@ -1836,8 +1846,11 @@ export default function ScannerPage() {
     setPendingScanResult(null);
 
     if (inputRef.current) {
-      inputRef.current.value =
-        "";
+      inputRef.current.value = "";
+    }
+
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = "";
     }
   }
 
@@ -1891,33 +1904,51 @@ export default function ScannerPage() {
             ref={inputRef}
             type="file"
             accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
             capture="environment"
             onChange={handleFileChange}
             className="hidden"
           />
 
           {!file ? (
-            <button
-              type="button"
-              onClick={selectFile}
-              className="flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50 px-6 py-16 text-center transition hover:border-purple-400 hover:bg-purple-100"
-            >
-              <div className="text-6xl">
-                📷
+            <div className="rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50 px-6 py-8 text-center sm:px-8 sm:py-10">
+              <div className="text-5xl">
+                📄
               </div>
 
-              <h2 className="mt-5 text-xl font-black text-purple-950">
-                Scan your letter
+              <h2 className="mt-4 text-xl font-black text-purple-950">
+                Add your letter
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Take a photo or choose an image
+                Choose an existing photo or take a new picture of your letter.
               </p>
 
-              <span className="mt-6 rounded-xl bg-purple-600 px-6 py-3 font-black text-white">
-                Choose file
-              </span>
-            </button>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={selectFile}
+                  className="rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700"
+                >
+                  🖼️ Choose from Photos
+                </button>
+
+                <button
+                  type="button"
+                  onClick={takePhoto}
+                  className="rounded-xl border border-purple-200 bg-white px-5 py-4 font-black text-purple-900 transition hover:bg-purple-100"
+                >
+                  📷 Take a photo
+                </button>
+              </div>
+            </div>
           ) : (
             <div>
               {preview ? (
@@ -1956,14 +1987,22 @@ export default function ScannerPage() {
                   onClick={selectFile}
                   className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
                 >
-                  📷 Choose another
+                  🖼️ Choose another image
+                </button>
+
+                <button
+                  type="button"
+                  onClick={takePhoto}
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
+                >
+                  📷 Take another photo
                 </button>
 
                 <button
                   type="button"
                   onClick={scanLetter}
                   disabled={scanning}
-                  className="rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700 sm:col-span-2"
                 >
                   {scanning
                     ? "🔄 Understanding letter..."
