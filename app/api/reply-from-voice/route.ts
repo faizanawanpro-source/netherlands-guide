@@ -1,3 +1,4 @@
+import { requireAiConsent } from "@/lib/ai-consent";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
@@ -57,6 +58,9 @@ export async function POST(
   request: NextRequest
 ) {
   try {
+    const consentError = requireAiConsent(request);
+    if (consentError) return consentError;
+
     const geminiApiKey =
       process.env.GEMINI_API_KEY;
 
