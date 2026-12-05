@@ -1,3 +1,4 @@
+import { requireAiConsent } from "@/lib/ai-consent";
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
 
@@ -74,6 +75,9 @@ function cleanImportance(
 
 export async function POST(request: Request) {
   try {
+    const consentError = requireAiConsent(request);
+    if (consentError) return consentError;
+
     const apiKey = process.env.GROQ_API_KEY;
 
     if (!apiKey) {
