@@ -1,3 +1,4 @@
+import { requireAiConsent } from "@/lib/ai-consent";
 import { NextResponse } from "next/server";
 
 export const runtime =
@@ -7,6 +8,9 @@ export async function POST(
   request: Request
 ) {
   try {
+    const consentError = requireAiConsent(request);
+    if (consentError) return consentError;
+
     const body =
       await request.json();
 
