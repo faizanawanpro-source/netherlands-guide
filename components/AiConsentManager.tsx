@@ -43,7 +43,10 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
     }
   }
 
-  if (!ready || (!forceOpen && decision !== null)) return null;
+  // The explicit Privacy Settings page must render its dialog immediately,
+  // even before localStorage has been read in the browser. The global first-
+  // visit dialog waits for that read so it can respect a saved decision.
+  if (!forceOpen && (!ready || decision !== null)) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ai-consent-title">
@@ -76,7 +79,7 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
         {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button type="button" disabled={saving} onClick={() => choose("declined")} className="rounded-xl border border-white/15 px-4 py-3 font-semibold text-slate-200 hover:bg-white/5 disabled:opacity-50">
-            Not now
+            Decline AI features
           </button>
           <button type="button" disabled={saving} onClick={() => choose("accepted")} className="rounded-xl bg-teal-500 px-4 py-3 font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-50">
             {saving ? "Saving..." : "Accept AI features"}
