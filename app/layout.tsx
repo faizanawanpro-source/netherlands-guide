@@ -3,6 +3,7 @@ import "./globals.css";
 
 import GoogleTranslate from "@/components/GoogleTranslate";
 import VoiceAssistant from "@/components/VoiceAssistant";
+import AiConsentManager from "@/components/AiConsentManager";
 
 export const metadata: Metadata = {
   title: {
@@ -44,6 +45,7 @@ export default function RootLayout({
         <GoogleTranslate />
 
         <VoiceAssistant />
+        <AiConsentManager />
       </body>
     </html>
   );

@@ -105,6 +105,17 @@ export default function GoogleTranslate() {
   useEffect(() => {
     let cancelled = false;
 
+    // Avoid loading Google's DOM-translating script on legal/privacy pages.
+    // These pages must remain stable while users review or change consent.
+    if (
+      window.location.pathname === "/privacy" ||
+      window.location.pathname === "/privacy-settings"
+    ) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
     /*
      * ========================================================
      * PROTECT REACT FROM GOOGLE TRANSLATE DOM CHANGES

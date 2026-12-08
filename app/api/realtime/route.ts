@@ -1,3 +1,4 @@
+import { requireAiConsent } from "@/lib/ai-consent";
 import { GoogleGenAI, Modality } from "@google/genai";
 import { NextResponse } from "next/server";
 
@@ -10,6 +11,9 @@ export async function POST(
   request: Request
 ) {
   try {
+    const consentError = requireAiConsent(request);
+    if (consentError) return consentError;
+
     const apiKey =
       process.env.GEMINI_API_KEY;
 
