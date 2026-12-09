@@ -66,6 +66,9 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
           <p className="mt-2 text-sm leading-5 text-slate-300 sm:mt-4 sm:text-base sm:leading-7">
             Netherway uses external AI providers for optional features. When you accept, information you submit to those features may be sent to the providers below to process your request.
           </p>
+          <p className="mt-2 rounded-lg border border-teal-400/20 bg-teal-400/10 px-3 py-2 text-xs leading-5 text-teal-100 sm:text-sm">
+            This is only your AI data-sharing choice. iPhone asks separately for camera and microphone access when you use them; choosing a photo opens Apple's photo picker.
+          </p>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-8 sm:py-5">
