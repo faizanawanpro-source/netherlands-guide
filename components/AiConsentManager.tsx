@@ -84,6 +84,17 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
             </div>
           </div>
 
+          <section aria-labelledby="device-permissions-title" className="mt-3 rounded-xl border border-teal-400/20 bg-teal-400/10 p-3 text-xs leading-5 text-slate-200 sm:mt-4 sm:rounded-2xl sm:p-4 sm:text-sm sm:leading-6">
+            <h2 id="device-permissions-title" className="font-bold text-white">Camera, photos and microphone are separate</h2>
+            <p className="mt-1">This AI choice does not grant access to your camera, photo library or microphone.</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li><strong className="text-white">Photos:</strong> “Choose from Photos” opens the iPhone photo picker so you choose which image to share. iOS may not show a full-library permission prompt.</li>
+              <li><strong className="text-white">Camera:</strong> iOS asks for camera access when you choose “Take a photo”, if permission is needed.</li>
+              <li><strong className="text-white">Microphone:</strong> iOS asks for microphone access when you start a voice feature.</li>
+            </ul>
+            <p className="mt-2">Netherway does not need these device permissions just to open the app. You can manage them later in iPhone Settings.</p>
+          </section>
+
           <p className="mt-3 text-xs leading-5 text-slate-400 sm:mt-4 sm:text-sm sm:leading-6">
             Official letters and voice recordings may contain personal or sensitive information. Only submit information you are comfortable sharing. AI features remain unavailable if you decline. You can still use the rest of Netherway and change your choice later in Privacy Settings.
           </p>
