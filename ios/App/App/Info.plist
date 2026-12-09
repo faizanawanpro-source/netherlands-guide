@@ -23,13 +23,13 @@
     <key>LSRequiresIPhoneOS</key>
     <true/>
     <key>NSCameraUsageDescription</key>
-    <string>Netherway uses your camera to take photos of Dutch letters so AI can help you understand them.</string>
+    <string>Netherway uses the camera when you choose Take a photo to capture a Dutch letter for scanning.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>Netherlands Guide needs microphone access so you can talk to the AI voice assistant.</string>
+    <string>Netherway uses the microphone when you start a voice feature so you can speak to the voice assistant.</string>
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Netherway needs access to your photos so you can upload a Dutch letter for analysis.</string>
+    <string>Netherway lets you select a photo of a Dutch letter when you choose Choose from Photos.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
-    <string>Netherlands Guide needs speech recognition to process your voice commands.</string>
+    <string>Netherway uses speech recognition when you use voice commands so it can understand what you say.</string>
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>
     <key>UIMainStoryboardFile</key>
