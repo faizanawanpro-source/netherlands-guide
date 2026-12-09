@@ -28,6 +28,8 @@
     <string>Netherway uses the microphone when you start a voice feature so you can speak to the voice assistant.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>Netherway lets you select a photo of a Dutch letter when you choose Choose from Photos.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Netherway only adds a photo to your photo library when you explicitly choose an option to save one.</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>Netherway uses speech recognition when you use voice commands so it can understand what you say.</string>
     <key>UILaunchStoryboardName</key>
