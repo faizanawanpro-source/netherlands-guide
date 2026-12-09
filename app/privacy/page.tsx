@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Netherway",
@@ -10,6 +11,10 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-slate-950 px-6 py-16 text-white">
       <article className="mx-auto max-w-3xl">
         <header className="mb-12">
+          <nav aria-label="Privacy navigation" className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+            <Link href="/dashboard" className="text-teal-300 underline underline-offset-4">← Back to Home</Link>
+            <Link href="/privacy-settings" className="text-teal-300 underline underline-offset-4">AI Privacy Settings</Link>
+          </nav>
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-teal-400">
             Netherway
           </p>
@@ -260,6 +265,10 @@ export default function PrivacyPage() {
           </section>
 
           <footer className="border-t border-slate-800 pt-6 text-sm text-slate-400">
+            <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 font-semibold">
+              <Link href="/dashboard" className="text-teal-300 underline underline-offset-4">← Back to Home</Link>
+              <Link href="/privacy-settings" className="text-teal-300 underline underline-offset-4">AI Privacy Settings</Link>
+            </div>
             © 2026 Netherway. All rights reserved.
           </footer>
         </div>
