@@ -114,7 +114,7 @@ export default function ChatPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-slate-50 text-slate-900">
 
       {/* HEADER */}
 
@@ -257,7 +257,7 @@ export default function ChatPage() {
             }
             placeholder="Ask something about the Netherlands..."
             disabled={loading}
-            className="flex-1 rounded-2xl border border-slate-200 bg-white px-5 py-4 outline-none transition focus:border-orange-500 disabled:bg-slate-100"
+            className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-900 caret-orange-600 placeholder:text-slate-500 outline-none transition focus:border-orange-500 disabled:bg-slate-100 disabled:text-slate-500"
           />
 
           <button
