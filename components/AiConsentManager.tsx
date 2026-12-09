@@ -49,42 +49,70 @@ export default function AiConsentManager({ forceOpen = false }: Props) {
   if (!forceOpen && (!ready || decision !== null)) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ai-consent-title">
-      <section className="w-full max-w-xl rounded-3xl border border-white/10 bg-slate-900 p-6 text-white shadow-2xl sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-400">Netherway · Privacy choice</p>
-        <h1 id="ai-consent-title" className="mt-3 text-2xl font-black sm:text-3xl">Your information. Your choice.</h1>
-        <p className="mt-4 leading-7 text-slate-300">
-          Netherway uses external AI providers to power optional features. If you accept, information you submit to those features may be sent to the providers below to process your request.
-        </p>
-        <div className="mt-5 space-y-4 rounded-2xl bg-white/5 p-4 text-sm leading-6 text-slate-300">
-          <div>
-            <strong className="text-white">Groq</strong>
-            <p>Receives images of letters for document analysis, voice recordings for transcription, and messages, profile details or travel-planning prompts for AI responses.</p>
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-2 backdrop-blur-sm sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ai-consent-title"
+    >
+      <section className="flex max-h-[calc(100dvh-1rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900 text-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-3xl">
+        <header className="shrink-0 px-4 pt-4 sm:px-8 sm:pt-8">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-400 sm:text-xs">
+            Netherway · Privacy choice
+          </p>
+          <h1 id="ai-consent-title" className="mt-2 text-xl font-black leading-tight sm:mt-3 sm:text-3xl">
+            Your information. Your choice.
+          </h1>
+          <p className="mt-2 text-sm leading-5 text-slate-300 sm:mt-4 sm:text-base sm:leading-7">
+            Netherway uses external AI providers for optional features. When you accept, information you submit to those features may be sent to the providers below to process your request.
+          </p>
+        </header>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-8 sm:py-5">
+          <div className="space-y-3 rounded-xl bg-white/5 p-3 text-xs leading-5 text-slate-300 sm:space-y-4 sm:rounded-2xl sm:p-4 sm:text-sm sm:leading-6">
+            <div>
+              <strong className="text-white">Groq</strong>
+              <p>Receives images of letters for document analysis, voice recordings for transcription, and messages, profile details or travel-planning prompts for AI responses.</p>
+            </div>
+            <div>
+              <strong className="text-white">Google (Gemini)</strong>
+              <p>Receives text you ask to be read aloud, and profile details plus live audio interaction when you use realtime voice assistance.</p>
+            </div>
+            <div>
+              <strong className="text-white">OpenAI</strong>
+              <p>Receives the text and relevant letter details you submit when asking Netherway to draft a reply to an official letter.</p>
+            </div>
           </div>
-          <div>
-            <strong className="text-white">Google (Gemini)</strong>
-            <p>Receives text you ask to be read aloud, and profile details plus live audio interaction when you use realtime voice assistance.</p>
-          </div>
-          <div>
-            <strong className="text-white">OpenAI</strong>
-            <p>Receives the text and relevant letter details you submit when asking Netherway to draft a reply to an official letter.</p>
-          </div>
+
+          <p className="mt-3 text-xs leading-5 text-slate-400 sm:mt-4 sm:text-sm sm:leading-6">
+            Official letters and voice recordings may contain personal or sensitive information. Only submit information you are comfortable sharing. AI features remain unavailable if you decline. You can still use the rest of Netherway and change your choice later in Privacy Settings.
+          </p>
+          <p className="mt-2 text-xs text-slate-400 sm:mt-3 sm:text-sm">
+            Read our <Link className="text-teal-300 underline" href="/privacy">Privacy Policy</Link> for more details.
+          </p>
+          {error && <p role="alert" className="mt-3 text-xs text-red-300 sm:text-sm">{error}</p>}
         </div>
-        <p className="mt-4 text-sm leading-6 text-slate-400">
-          Official letters and voice recordings may contain personal or sensitive information. Only submit information you are comfortable sharing for the feature you choose. AI features will remain unavailable if you decline. You can still use the rest of Netherway, and change your choice later in Privacy Settings.
-        </p>
-        <p className="mt-3 text-sm text-slate-400">
-          Read our <Link className="text-teal-300 underline" href="/privacy">Privacy Policy</Link> for more details.
-        </p>
-        {error && <p role="alert" className="mt-4 text-sm text-red-300">{error}</p>}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <button type="button" disabled={saving} onClick={() => choose("declined")} className="rounded-xl border border-white/15 px-4 py-3 font-semibold text-slate-200 hover:bg-white/5 disabled:opacity-50">
-            Decline AI features
-          </button>
-          <button type="button" disabled={saving} onClick={() => choose("accepted")} className="rounded-xl bg-teal-500 px-4 py-3 font-bold text-slate-950 hover:bg-teal-400 disabled:opacity-50">
-            {saving ? "Saving..." : "Accept AI features"}
-          </button>
-        </div>
+
+        <footer className="shrink-0 border-t border-white/10 bg-slate-900 p-3 sm:p-5">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => choose("declined")}
+              className="min-h-12 rounded-xl border border-white/15 px-2 py-3 text-xs font-semibold leading-tight text-slate-200 hover:bg-white/5 disabled:opacity-50 sm:px-4 sm:text-base"
+            >
+              Decline AI features
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => choose("accepted")}
+              className="min-h-12 rounded-xl bg-teal-500 px-2 py-3 text-xs font-bold leading-tight text-slate-950 hover:bg-teal-400 disabled:opacity-50 sm:px-4 sm:text-base"
+            >
+              {saving ? "Saving..." : "Accept AI features"}
+            </button>
+          </div>
+        </footer>
       </section>
     </div>
   );
