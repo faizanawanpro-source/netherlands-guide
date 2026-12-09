@@ -1,5 +1,24 @@
 import { NextResponse } from "next/server";
-import { AI_CONSENT_COOKIE, AI_CONSENT_VERSION } from "@/lib/ai-consent";
+import {
+  AI_CONSENT_COOKIE,
+  AI_CONSENT_VERSION,
+  requireAiConsent,
+} from "@/lib/ai-consent";
+
+// VoiceAssistant calls GET before asking iOS for microphone permission.
+// This confirms the server-side consent cookie without issuing a Gemini token.
+export async function GET(request: Request) {
+  const consentError = requireAiConsent(request);
+
+  if (consentError) {
+    return consentError;
+  }
+
+  return NextResponse.json(
+    { accepted: true },
+    { headers: { "Cache-Control": "no-store" } }
+  );
+}
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
