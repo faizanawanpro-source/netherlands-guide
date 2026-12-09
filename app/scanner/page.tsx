@@ -597,7 +597,7 @@ export default function ScannerPage() {
     }
 
     try {
-      const { results } = await Camera.chooseFromGallery();
+      const { results } = await Camera.chooseFromGallery({});
       const selectedPhoto = results[0];
 
       // The user closed the picker without choosing a photo.
