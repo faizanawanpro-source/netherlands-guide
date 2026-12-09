@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Netherway
           </p>
           <h1 className="mb-4 text-4xl font-bold">Privacy Policy</h1>
-          <p className="text-slate-400">Last updated: December 5, 2026</p>
+          <p className="text-slate-400">Last updated: December 9, 2026</p>
         </header>
 
         <div className="space-y-10 leading-7 text-slate-300">
@@ -176,7 +176,38 @@ export default function PrivacyPage() {
           </section>
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              6. Storage and retention
+              6. Camera, photos and microphone permissions
+            </h2>
+            <p>
+              Netherway requests access to device features only when you choose
+              to use a feature that needs them. iOS may show its own permission
+              prompt at that time. Accepting AI data-processing consent does
+              not grant camera, photo library or microphone access.
+            </p>
+            <p className="mt-3">
+              When you choose to take a photo of a document, Netherway uses the
+              camera and iOS may ask for camera permission. When you choose a
+              document from Photos, iOS presents its system photo picker so you
+              can select an image. The picker may allow access to only the
+              selected image without requesting access to your entire photo
+              library.
+            </p>
+            <p className="mt-3">
+              When you start a voice feature, Netherway requests microphone
+              access so it can capture the audio needed for that feature. Audio
+              or images are sent to an AI provider only as described in the AI
+              features section and when the relevant feature is used.
+            </p>
+            <p className="mt-3">
+              You can manage device permissions in your iPhone Settings.
+              Refusing a device permission prevents the related feature from
+              working, but does not prevent you from using unrelated parts of
+              Netherway.
+            </p>
+          </section>
+          <section>
+            <h2 className="mb-3 text-2xl font-semibold text-white">
+              7. Storage and retention
             </h2>
             <p>
               Some preferences may be stored locally on your device or in your
@@ -195,7 +226,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              7. Your privacy rights
+              8. Your privacy rights
             </h2>
             <p>
               Where applicable under data protection law, including the
@@ -230,7 +261,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              8. Security
+              9. Security
             </h2>
             <p>
               We use the security measures made available by our technology
@@ -242,7 +273,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              9. Documents and sensitive information
+              10. Documents and sensitive information
             </h2>
             <p>
               Official letters can contain sensitive personal information.
@@ -255,7 +286,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-3 text-2xl font-semibold text-white">
-              10. Changes to this policy
+              11. Changes to this policy
             </h2>
             <p>
               We may update this Privacy Policy when the app, its providers
