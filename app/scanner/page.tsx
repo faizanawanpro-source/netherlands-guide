@@ -591,7 +591,7 @@ export default function ScannerPage() {
     setError("");
 
     // Keep the normal browser picker for the web version.
-    if (!Capacitor.isNativePlatform()) {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
       inputRef.current?.click();
       return;
     }
@@ -623,7 +623,7 @@ export default function ScannerPage() {
     setError("");
 
     // Keep the existing capture input as a browser fallback.
-    if (!Capacitor.isNativePlatform()) {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
       cameraInputRef.current?.click();
       return;
     }
