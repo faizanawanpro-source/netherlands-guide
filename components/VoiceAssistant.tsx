@@ -2616,9 +2616,6 @@ Do not switch to English unless the user specifically asks for English.
     lastNavigationTextRef.current =
       "";
 
-    startConnectionTimeout(
-      connectionId
-    );
 
     try {
       // --------------------------------------------------------
@@ -2636,14 +2633,55 @@ Do not switch to English unless the user specifically asks for English.
       }
 
       // --------------------------------------------------------
-      // MICROPHONE + TOKEN
-      //
-      // These two operations do not depend on each other,
-      // so start them at the same time.
+      // CHECK AI CONSENT BEFORE REQUESTING MICROPHONE ACCESS
       // --------------------------------------------------------
 
-      const microphonePromise =
-        navigator.mediaDevices.getUserMedia(
+      const consentResponse = await fetch(
+        "/api/ai-consent",
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+
+      const consentData =
+        await consentResponse.json().catch(() => ({}));
+
+      if (!consentResponse.ok) {
+        if (consentData?.code === "AI_CONSENT_REQUIRED") {
+          throw new Error(
+            "Please accept AI features in Privacy Settings before using the voice assistant."
+          );
+        }
+
+        throw new Error(
+          consentData?.error ||
+            "Could not verify your AI privacy choice."
+        );
+      }
+
+      if (
+        connectionIdRef.current !==
+        connectionId
+      ) {
+        return;
+      }
+
+      // --------------------------------------------------------
+      // REQUEST MICROPHONE ONLY AFTER AI CONSENT IS CONFIRMED
+      // --------------------------------------------------------
+
+      if (
+        !navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia
+      ) {
+        throw new Error(
+          "Microphone access is not available."
+        );
+      }
+
+      const stream =
+        await navigator.mediaDevices.getUserMedia(
           {
             audio: {
               echoCancellation: true,
@@ -2654,80 +2692,60 @@ Do not switch to English unless the user specifically asks for English.
           }
         );
 
-      const tokenPromise =
-        fetch(
-          "/api/realtime",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-            body: JSON.stringify({
-              profile,
-            }),
-          }
-        );
-
-      const [
-        stream,
-        tokenResponse,
-      ] = await Promise.all([
-        microphonePromise,
-        tokenPromise,
-      ]);
-
-      // --------------------------------------------------------
-      // CONNECTION STILL VALID?
-      // --------------------------------------------------------
-
+      // The user may have stopped voice while the permission
+      // prompt was open. Do not retain a late microphone stream.
       if (
         connectionIdRef.current !==
         connectionId
       ) {
-        stream
-          .getTracks()
-          .forEach(
-            (track) =>
-              track.stop()
-          );
-
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
 
-      // --------------------------------------------------------
-      // MICROPHONE
-      // --------------------------------------------------------
-
-      microphoneStreamRef.current =
-        stream;
+      microphoneStreamRef.current = stream;
 
       console.log(
         "🎤 Microphone permission granted."
       );
 
       // --------------------------------------------------------
-      // TOKEN
+      // REQUEST GEMINI TOKEN AFTER MICROPHONE ACCESS
       // --------------------------------------------------------
+
+      const tokenResponse = await fetch(
+        "/api/realtime",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            profile,
+          }),
+        }
+      );
 
       const tokenData =
         await tokenResponse.json();
 
-      if (
-        !tokenResponse.ok
-      ) {
+      if (!tokenResponse.ok) {
         throw new Error(
           tokenData?.error ||
             "Could not create Gemini realtime token."
         );
       }
 
-      if (
-        !tokenData?.token
-      ) {
+      if (!tokenData?.token) {
         throw new Error(
           "Gemini realtime token was not returned."
         );
+      }
+
+      if (
+        connectionIdRef.current !==
+        connectionId
+      ) {
+        return;
       }
 
       console.log(
@@ -2753,6 +2771,10 @@ Do not switch to English unless the user specifically asks for English.
       console.log(
         "🔌 Connecting to Gemini Live..."
       );
+
+      // Start the connection timeout only when the WebSocket handshake begins.
+      // AI consent checks and the iOS microphone prompt may take longer.
+      startConnectionTimeout(connectionId);
 
       const socket =
         new WebSocket(
