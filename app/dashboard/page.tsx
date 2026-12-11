@@ -1367,7 +1367,16 @@ export default function DashboardPage() {
         {/* FOOTER */}
 
         <footer className="py-10 text-center text-xs font-medium text-slate-400">
-          {t.guide} 🇳🇱 · {t.footer}
+          <p>{t.guide} 🇳🇱 · {t.footer}</p>
+          <div className="mt-3 flex items-center justify-center gap-3">
+            <Link href="/privacy-settings" className="font-semibold text-slate-500 underline underline-offset-2 transition hover:text-blue-700">
+              Privacy Settings
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/privacy" className="font-semibold text-slate-500 underline underline-offset-2 transition hover:text-blue-700">
+              Privacy Policy
+            </Link>
+          </div>
         </footer>
       </div>
 

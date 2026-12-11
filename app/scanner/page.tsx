@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Camera } from "@capacitor/camera";
+import { Capacitor } from "@capacitor/core";
 import {
   useEffect,
   useRef,
@@ -501,27 +503,7 @@ export default function ScannerPage() {
     };
   }, [preview]);
 
-  function selectFile() {
-    inputRef.current?.click();
-  }
-
-  function takePhoto() {
-    cameraInputRef.current?.click();
-  }
-
-  function handleFileChange(
-    event: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const selectedFile =
-      event.target.files?.[0];
-
-    if (!selectedFile) {
-      return;
-    }
-
-    // Clear the picker value so the same image can be selected again.
-    event.currentTarget.value = "";
-
+  function setSelectedImageFile(selectedFile: File) {
     stopSpeaking();
 
     setFile(selectedFile);
@@ -533,25 +515,163 @@ export default function ScannerPage() {
     setPendingScanResult(null);
 
     if (preview) {
-      URL.revokeObjectURL(
-        preview
-      );
+      URL.revokeObjectURL(preview);
     }
 
     setPreview("");
 
-    if (
-      selectedFile.type.startsWith(
-        "image/"
-      )
-    ) {
-      const imageUrl =
-        URL.createObjectURL(
-          selectedFile
-        );
-
+    if (selectedFile.type.startsWith("image/")) {
+      const imageUrl = URL.createObjectURL(selectedFile);
       setPreview(imageUrl);
     }
+  }
+
+  async function loadCapacitorImage(
+    webPath: string,
+    namePrefix: string
+  ) {
+    const response = await fetch(webPath);
+
+    if (!response.ok) {
+      throw new Error("Netherway could not read the selected photo. Please try again.");
+    }
+
+    const imageBlob = await response.blob();
+    const mimeType = imageBlob.type.startsWith("image/")
+      ? imageBlob.type
+      : "image/jpeg";
+
+    if (imageBlob.size === 0) {
+      throw new Error("The selected photo is empty. Please choose another image.");
+    }
+
+    const extension =
+      mimeType === "image/png"
+        ? "png"
+        : mimeType === "image/heic"
+          ? "heic"
+          : "jpg";
+
+    const selectedFile = new File(
+      [imageBlob],
+      `${namePrefix}-${Date.now()}.${extension}`,
+      { type: mimeType }
+    );
+
+    setSelectedImageFile(selectedFile);
+  }
+
+  function isMediaPickerCancellation(error: unknown) {
+    if (typeof error !== "object" || error === null) {
+      return false;
+    }
+
+    const details = error as {
+      code?: unknown;
+      message?: unknown;
+    };
+
+    const cancelledCodes = [
+      "OS-PLUG-CAMR-0006",
+      "OS-PLUG-CAMR-0020",
+    ];
+
+    const message =
+      typeof details.message === "string"
+        ? details.message.toLowerCase()
+        : "";
+
+    return (
+      cancelledCodes.includes(String(details.code)) ||
+      message.includes("cancel")
+    );
+  }
+
+  async function selectFile() {
+    setError("");
+
+    // Keep the normal browser picker for the web version.
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
+      inputRef.current?.click();
+      return;
+    }
+
+    try {
+      const { results } = await Camera.chooseFromGallery({});
+      const selectedPhoto = results[0];
+
+      // The user closed the picker without choosing a photo.
+      if (!selectedPhoto?.webPath) {
+        return;
+      }
+
+      await loadCapacitorImage(
+        selectedPhoto.webPath,
+        "netherway-letter"
+      );
+    } catch (pickerError) {
+      if (!isMediaPickerCancellation(pickerError)) {
+        console.error("Photo picker error:", pickerError);
+        setError(
+          "Could not open your photos. Please check your device settings and try again."
+        );
+      }
+    }
+  }
+
+  async function takePhoto() {
+    setError("");
+
+    // Keep the existing capture input as a browser fallback.
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
+      cameraInputRef.current?.click();
+      return;
+    }
+
+    try {
+      const capturedPhoto = await Camera.takePhoto({
+        quality: 90,
+        saveToGallery: false,
+      });
+
+      if (!capturedPhoto.webPath) {
+        throw new Error("The camera did not return a photo. Please try again.");
+      }
+
+      await loadCapacitorImage(
+        capturedPhoto.webPath,
+        "netherway-camera"
+      );
+    } catch (cameraError) {
+      if (!isMediaPickerCancellation(cameraError)) {
+        console.error("Camera capture error:", cameraError);
+
+        const details =
+          typeof cameraError === "object" && cameraError !== null
+            ? (cameraError as { code?: unknown })
+            : {};
+
+        setError(
+          details.code === "OS-PLUG-CAMR-0003"
+            ? "Netherway cannot access your camera. Enable Camera access for Netherway in your iPhone Settings, then try again."
+            : "Could not open the camera. Please check Netherway's camera permission in your device settings and try again."
+        );
+      }
+    }
+  }
+
+  function handleFileChange(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const selectedFile = event.target.files?.[0];
+
+    if (!selectedFile) {
+      return;
+    }
+
+    // Clear the picker value so the same image can be selected again.
+    event.currentTarget.value = "";
+    setSelectedImageFile(selectedFile);
   }
 
   async function getUserSession() {
@@ -1929,6 +2049,10 @@ export default function ScannerPage() {
 
               <p className="mt-2 text-sm text-slate-500">
                 Choose an existing photo or take a new picture of your letter.
+              </p>
+
+              <p className="mt-4 text-sm leading-6 text-slate-600">
+                On iPhone, camera access is requested only when you tap Take a photo. Choose from Photos opens Apple's photo picker so you select the image to share.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
