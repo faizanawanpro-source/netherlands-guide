@@ -424,9 +424,6 @@ function getSmartSuggestions(
 }
 
 export default function ScannerPage() {
-  const inputRef =
-    useRef<HTMLInputElement>(null);
-
   const cameraInputRef =
     useRef<HTMLInputElement>(null);
 
@@ -585,38 +582,6 @@ export default function ScannerPage() {
       cancelledCodes.includes(String(details.code)) ||
       message.includes("cancel")
     );
-  }
-
-  async function selectFile() {
-    setError("");
-
-    // Keep the normal browser picker for the web version.
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
-      inputRef.current?.click();
-      return;
-    }
-
-    try {
-      const { results } = await Camera.chooseFromGallery({});
-      const selectedPhoto = results[0];
-
-      // The user closed the picker without choosing a photo.
-      if (!selectedPhoto?.webPath) {
-        return;
-      }
-
-      await loadCapacitorImage(
-        selectedPhoto.webPath,
-        "netherway-letter"
-      );
-    } catch (pickerError) {
-      if (!isMediaPickerCancellation(pickerError)) {
-        console.error("Photo picker error:", pickerError);
-        setError(
-          "Could not open your photos. Please check your device settings and try again."
-        );
-      }
-    }
   }
 
   async function takePhoto() {
@@ -1965,10 +1930,6 @@ export default function ScannerPage() {
     setDuplicateReason("");
     setPendingScanResult(null);
 
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-
     if (cameraInputRef.current) {
       cameraInputRef.current.value = "";
     }
@@ -2015,19 +1976,11 @@ export default function ScannerPage() {
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-7 text-white/90 sm:text-lg">
-            Upload a Dutch letter and Netherway will explain what it means, what you need to do, deadlines, payments and important next steps.
+            Take a picture of a Dutch letter and Netherway will explain what it means, what you need to do, deadlines, payments and important next steps.
           </p>
         </section>
 
         <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-
           <input
             ref={cameraInputRef}
             type="file"
@@ -2048,26 +2001,18 @@ export default function ScannerPage() {
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Choose an existing photo or take a new picture of your letter.
+                Take a clear picture of your letter to get started.
               </p>
 
               <p className="mt-4 text-sm leading-6 text-slate-600">
-                On iPhone, camera access is requested only when you tap Take a photo. Choose from Photos opens Apple's photo picker so you select the image to share.
+                On iPhone, camera access is requested only when you tap Take a photo.
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={selectFile}
-                  className="rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700"
-                >
-                  🖼️ Choose from Photos
-                </button>
-
+              <div className="mt-6">
                 <button
                   type="button"
                   onClick={takePhoto}
-                  className="rounded-xl border border-purple-200 bg-white px-5 py-4 font-black text-purple-900 transition hover:bg-purple-100"
+                  className="w-full rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700"
                 >
                   📷 Take a photo
                 </button>
@@ -2108,16 +2053,8 @@ export default function ScannerPage() {
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={selectFile}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
-                >
-                  🖼️ Choose another image
-                </button>
-
-                <button
-                  type="button"
                   onClick={takePhoto}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50 sm:col-span-2"
                 >
                   📷 Take another photo
                 </button>
