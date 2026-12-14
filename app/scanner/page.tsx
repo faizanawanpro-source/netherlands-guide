@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Camera } from "@capacitor/camera";
 import { Capacitor } from "@capacitor/core";
+import { Filesystem } from "@capacitor/filesystem";
 import {
   useEffect,
   useRef,
@@ -424,9 +425,6 @@ function getSmartSuggestions(
 }
 
 export default function ScannerPage() {
-  const inputRef =
-    useRef<HTMLInputElement>(null);
-
   const cameraInputRef =
     useRef<HTMLInputElement>(null);
 
@@ -526,140 +524,103 @@ export default function ScannerPage() {
     }
   }
 
-  async function loadCapacitorImage(
-    webPath: string,
-    namePrefix: string
-  ) {
-    const response = await fetch(webPath);
+async function loadCapacitorImage(
+  uri: string,
+  format: string | undefined,
+  namePrefix: string
+) {
+  if (!uri) {
+    throw new Error("No image was returned.");
+  }
 
-    if (!response.ok) {
-      throw new Error("Netherway could not read the selected photo. Please try again.");
+  const { data } = await Filesystem.readFile({
+    path: uri,
+  });
+
+  const imageFormat = (format || "jpeg").toLowerCase();
+  const mimeType =
+    imageFormat === "jpg" || imageFormat === "jpeg"
+      ? "image/jpeg"
+      : `image/${imageFormat}`;
+
+  let imageBlob: Blob;
+
+  if (typeof data === "string") {
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
     }
 
-    const imageBlob = await response.blob();
-    const mimeType = imageBlob.type.startsWith("image/")
-      ? imageBlob.type
-      : "image/jpeg";
+    imageBlob = new Blob([bytes], { type: mimeType });
+  } else {
+    imageBlob = data;
+  }
 
-    if (imageBlob.size === 0) {
-      throw new Error("The selected photo is empty. Please choose another image.");
-    }
+  if (imageBlob.size === 0) {
+    throw new Error("The selected photo is empty.");
+  }
 
-    const extension =
-      mimeType === "image/png"
-        ? "png"
-        : mimeType === "image/heic"
-          ? "heic"
-          : "jpg";
+  const extension = imageFormat === "jpeg" ? "jpg" : imageFormat;
 
-    const selectedFile = new File(
-      [imageBlob],
-      `${namePrefix}-${Date.now()}.${extension}`,
-      { type: mimeType }
+  const selectedFile = new File(
+    [imageBlob],
+    `${namePrefix}-${Date.now()}.${extension}`,
+    { type: imageBlob.type || mimeType }
+  );
+
+  setSelectedImageFile(selectedFile);
+}
+
+function isMediaPickerCancellation(error: unknown) {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const details = error as {
+    code?: unknown;
+    message?: unknown;
+  };
+
+  return (
+    ["OS-PLUG-CAMR-0006", "OS-PLUG-CAMR-0020"].includes(
+      String(details.code)
+    ) ||
+    (typeof details.message === "string" &&
+      details.message.toLowerCase().includes("cancel"))
+  );
+}
+
+async function takePhoto() {
+  setError("");
+
+  if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
+    cameraInputRef.current?.click();
+    return;
+  }
+
+  try {
+    const capturedPhoto = await Camera.takePhoto({
+      quality: 90,
+      saveToGallery: false,
+      includeMetadata: true,
+    });
+if (!capturedPhoto.uri) {
+  throw new Error("No readable camera photo was returned.");
+}
+    await loadCapacitorImage(
+      capturedPhoto.uri,
+      capturedPhoto.metadata?.format,
+      "netherway-camera"
     );
-
-    setSelectedImageFile(selectedFile);
-  }
-
-  function isMediaPickerCancellation(error: unknown) {
-    if (typeof error !== "object" || error === null) {
-      return false;
-    }
-
-    const details = error as {
-      code?: unknown;
-      message?: unknown;
-    };
-
-    const cancelledCodes = [
-      "OS-PLUG-CAMR-0006",
-      "OS-PLUG-CAMR-0020",
-    ];
-
-    const message =
-      typeof details.message === "string"
-        ? details.message.toLowerCase()
-        : "";
-
-    return (
-      cancelledCodes.includes(String(details.code)) ||
-      message.includes("cancel")
-    );
-  }
-
-  async function selectFile() {
-    setError("");
-
-    // Keep the normal browser picker for the web version.
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
-      inputRef.current?.click();
-      return;
-    }
-
-    try {
-      const { results } = await Camera.chooseFromGallery({});
-      const selectedPhoto = results[0];
-
-      // The user closed the picker without choosing a photo.
-      if (!selectedPhoto?.webPath) {
-        return;
-      }
-
-      await loadCapacitorImage(
-        selectedPhoto.webPath,
-        "netherway-letter"
-      );
-    } catch (pickerError) {
-      if (!isMediaPickerCancellation(pickerError)) {
-        console.error("Photo picker error:", pickerError);
-        setError(
-          "Could not open your photos. Please check your device settings and try again."
-        );
-      }
+  } catch (cameraError) {
+    if (!isMediaPickerCancellation(cameraError)) {
+      console.error("Camera capture error:", cameraError);
+      setError("Could not read the captured photo. Please try again.");
     }
   }
-
-  async function takePhoto() {
-    setError("");
-
-    // Keep the existing capture input as a browser fallback.
-    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable("Camera")) {
-      cameraInputRef.current?.click();
-      return;
-    }
-
-    try {
-      const capturedPhoto = await Camera.takePhoto({
-        quality: 90,
-        saveToGallery: false,
-      });
-
-      if (!capturedPhoto.webPath) {
-        throw new Error("The camera did not return a photo. Please try again.");
-      }
-
-      await loadCapacitorImage(
-        capturedPhoto.webPath,
-        "netherway-camera"
-      );
-    } catch (cameraError) {
-      if (!isMediaPickerCancellation(cameraError)) {
-        console.error("Camera capture error:", cameraError);
-
-        const details =
-          typeof cameraError === "object" && cameraError !== null
-            ? (cameraError as { code?: unknown })
-            : {};
-
-        setError(
-          details.code === "OS-PLUG-CAMR-0003"
-            ? "Netherway cannot access your camera. Enable Camera access for Netherway in your iPhone Settings, then try again."
-            : "Could not open the camera. Please check Netherway's camera permission in your device settings and try again."
-        );
-      }
-    }
-  }
-
+}
   function handleFileChange(
     event: React.ChangeEvent<HTMLInputElement>
   ) {
@@ -1965,10 +1926,6 @@ export default function ScannerPage() {
     setDuplicateReason("");
     setPendingScanResult(null);
 
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-
     if (cameraInputRef.current) {
       cameraInputRef.current.value = "";
     }
@@ -2015,19 +1972,11 @@ export default function ScannerPage() {
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-7 text-white/90 sm:text-lg">
-            Upload a Dutch letter and Netherway will explain what it means, what you need to do, deadlines, payments and important next steps.
+            Take a picture of a Dutch letter and Netherway will explain what it means, what you need to do, deadlines, payments and important next steps.
           </p>
         </section>
 
         <section className="mt-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-
           <input
             ref={cameraInputRef}
             type="file"
@@ -2048,26 +1997,18 @@ export default function ScannerPage() {
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Choose an existing photo or take a new picture of your letter.
+                Take a clear picture of your letter to get started.
               </p>
 
               <p className="mt-4 text-sm leading-6 text-slate-600">
-                On iPhone, camera access is requested only when you tap Take a photo. Choose from Photos opens Apple's photo picker so you select the image to share.
+                On iPhone, camera access is requested only when you tap Take a photo.
               </p>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={selectFile}
-                  className="rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700"
-                >
-                  🖼️ Choose from Photos
-                </button>
-
+              <div className="mt-6">
                 <button
                   type="button"
                   onClick={takePhoto}
-                  className="rounded-xl border border-purple-200 bg-white px-5 py-4 font-black text-purple-900 transition hover:bg-purple-100"
+                  className="w-full rounded-xl bg-purple-600 px-5 py-4 font-black text-white transition hover:bg-purple-700"
                 >
                   📷 Take a photo
                 </button>
@@ -2108,16 +2049,8 @@ export default function ScannerPage() {
               <div className="mt-5 grid gap-3 sm:grid-cols-2">
                 <button
                   type="button"
-                  onClick={selectFile}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
-                >
-                  🖼️ Choose another image
-                </button>
-
-                <button
-                  type="button"
                   onClick={takePhoto}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-4 font-black transition hover:bg-slate-50 sm:col-span-2"
                 >
                   📷 Take another photo
                 </button>
